@@ -409,6 +409,8 @@ async function getTvSeriesById(dataSource, userId, seriesId) {
     });
   }
 
+  console.log(series);
+
   if (!series && /^\d+$/.test(identifier)) {
     const tmdbSeries = await fetchTvSeriesDetails(Number(identifier));
     series = await upsertTvSeriesFromTmdb(dataSource, tmdbSeries);

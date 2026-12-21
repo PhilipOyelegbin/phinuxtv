@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { MovieCard } from "../components/MovieCard";
 import { useMovieStore } from "../store/useMovieStore";
-import { useAuthStore } from "../store/useAuthStore";
 
 export function MoviesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -13,13 +12,9 @@ export function MoviesPage() {
   const [searchInput, setSearchInput] = useState(search);
   const movies = useMovieStore((state) => state.catalog);
   const loadCatalog = useMovieStore((state) => state.loadCatalog);
-  const goToPage = useMovieStore((state) => state.goToPage);
   const totalPages = useMovieStore((state) => state.totalPages);
   const totalResults = useMovieStore((state) => state.totalResults);
   const isLoading = useMovieStore((state) => state.isLoading);
-  const loadFavorites = useMovieStore((state) => state.loadFavorites);
-  const loadHistory = useMovieStore((state) => state.loadHistory);
-  const user = useAuthStore((state) => state.user);
 
   useEffect(() => {
     loadCatalog(search, page);
@@ -28,13 +23,6 @@ export function MoviesPage() {
   useEffect(() => {
     setSearchInput(search);
   }, [search]);
-
-  useEffect(() => {
-    if (user) {
-      loadFavorites();
-      loadHistory();
-    }
-  }, [loadFavorites, loadHistory, user]);
 
   const visiblePages = useMemo(() => {
     const maxVisible = 5;

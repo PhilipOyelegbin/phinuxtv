@@ -9,18 +9,14 @@ export function MoviePage() {
   const recommendations = useMovieStore((state) => state.recommendations);
   const isLoading = useMovieStore((state) => state.isLoading);
   const loadMovie = useMovieStore((state) => state.loadMovie);
-  const toggleFavorite = useMovieStore((state) => state.toggleFavorite);
-  const toggleLike = useMovieStore((state) => state.toggleLike);
-  const watchMovie = useMovieStore((state) => state.watchMovie);
 
   useEffect(() => {
     loadMovie(id);
   }, [id, loadMovie]);
 
   const isEmbedUrl =
-    typeof movie?.streamUrl === "string" &&
-    (movie.streamUrl.includes("vidsrc-embed.ru/embed/movie/") ||
-      movie.streamUrl.includes("vidsrc-embed.ru/embed/tv/"));
+    typeof movie?.stream_url === "string" &&
+    movie.stream_url.includes("vidsrc");
 
   if (isLoading || !movie) {
     return (
@@ -38,37 +34,24 @@ export function MoviePage() {
             {isEmbedUrl ? (
               <iframe
                 className="aspect-video w-full bg-black"
-                src={movie.streamUrl}
+                src={movie.stream_url}
                 title={`${movie.title} player`}
                 loading="lazy"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
-                onLoad={() =>
-                  watchMovie(movie.id, {
-                    progressSeconds: 0,
-                    completed: false,
-                  })
-                }
               />
             ) : (
               <video
                 className="aspect-video w-full bg-black"
                 controls
-                poster={movie.posterUrl}
-                src={movie.streamUrl}
-                onPlay={() =>
-                  watchMovie(movie.id, {
-                    progressSeconds: 0,
-                    completed: false,
-                  })
-                }
+                poster={movie.poster_path}
+                src={movie.stream_url}
               />
             )}
             <div className="space-y-4 p-6 sm:p-8">
               <div className="flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.3em] text-white/45">
-                <span>{movie.genre}</span>
-                <span>{movie.releaseYear}</span>
-                <span>{movie.durationMinutes} min</span>
+                <span>{movie.genres?.join(", ")}</span>
+                <span>{movie.release_year}</span>
               </div>
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
@@ -76,7 +59,7 @@ export function MoviePage() {
                     {movie.title}
                   </h1>
                   <p className="mt-3 max-w-3xl text-sm leading-7 text-white/65 sm:text-base">
-                    {movie.description}
+                    {movie.overview}
                   </p>
                 </div>
                 <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-right">
@@ -84,34 +67,9 @@ export function MoviePage() {
                     Rating
                   </div>
                   <div className="text-2xl font-bold text-mint-300">
-                    {movie.rating}
+                    {movie.vote_average}
                   </div>
                 </div>
-              </div>
-              <div className="flex flex-wrap gap-3">
-                <button
-                  onClick={() => toggleFavorite(movie)}
-                  className={`rounded-2xl px-5 py-3 text-sm font-semibold transition ${movie.isFavorite ? "bg-mint-400 text-ink-950" : "bg-white/10 text-white hover:bg-white/15"}`}
-                >
-                  {movie.isFavorite ? "Remove favorite" : "Add favorite"}
-                </button>
-                <button
-                  onClick={() => toggleLike(movie)}
-                  className={`rounded-2xl px-5 py-3 text-sm font-semibold transition ${movie.isLiked ? "bg-ember-500 text-white" : "bg-white/10 text-white hover:bg-white/15"}`}
-                >
-                  {movie.isLiked ? "Liked" : "Like movie"}
-                </button>
-                <button
-                  onClick={() =>
-                    watchMovie(movie.id, {
-                      progressSeconds: 0,
-                      completed: true,
-                    })
-                  }
-                  className="rounded-2xl bg-gradient-to-r from-mint-400 to-ember-500 px-5 py-3 text-sm font-semibold text-ink-950 transition hover:brightness-110"
-                >
-                  Mark as watched
-                </button>
               </div>
             </div>
           </div>
@@ -128,11 +86,11 @@ export function MoviePage() {
               </div>
               <div>
                 <span className="text-white">Cast:</span>{" "}
-                {movie.cast?.join(", ")}
+                {movie.casts?.map((cast) => cast.name)?.join(", ")}
               </div>
               <div>
                 <span className="text-white">Tags:</span>{" "}
-                {movie.tags?.join(", ")}
+                {movie.genres?.join(", ")}
               </div>
             </div>
           </div>

@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { MovieCard } from "../components/MovieCard";
 import { api } from "../api/client";
-import { useMovieStore } from "../store/useMovieStore";
 
 export function TVSeriesDetailPage() {
   const { id } = useParams();
@@ -10,9 +9,6 @@ export function TVSeriesDetailPage() {
   const [recommendations, setRecommendations] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
-  const toggleFavorite = useMovieStore((state) => state.toggleFavorite);
-  const toggleLike = useMovieStore((state) => state.toggleLike);
-  const watchMovie = useMovieStore((state) => state.watchMovie);
 
   useEffect(() => {
     async function loadSeries() {
@@ -20,13 +16,13 @@ export function TVSeriesDetailPage() {
       setError("");
 
       try {
-        const [{ movie }, { movies }] = await Promise.all([
+        const [series, recommendation] = await Promise.all([
           api.tvSeriesItem(id),
-          api.recommendations(id),
+          api.tvRecommendations(id),
         ]);
 
-        setSeries(movie);
-        setRecommendations(movies || []);
+        setSeries(series);
+        setRecommendations(recommendation.data || []);
       } catch (fetchError) {
         setError(fetchError.message);
       } finally {
@@ -40,8 +36,8 @@ export function TVSeriesDetailPage() {
   }, [id]);
 
   const isEmbedUrl =
-    typeof series?.streamUrl === "string" &&
-    series.streamUrl.includes("vidsrc-embed.ru/embed/tv/");
+    typeof series?.stream_url === "string" &&
+    series.stream_url.includes("vidsrc");
 
   if (isLoading) {
     return (
@@ -67,37 +63,24 @@ export function TVSeriesDetailPage() {
             {isEmbedUrl ? (
               <iframe
                 className="aspect-video w-full bg-black"
-                src={series.streamUrl}
+                src={series.stream_url}
                 title={`${series.title} player`}
                 loading="lazy"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
-                onLoad={() =>
-                  watchMovie(series.id, {
-                    progressSeconds: 0,
-                    completed: false,
-                  })
-                }
               />
             ) : (
               <video
                 className="aspect-video w-full bg-black"
                 controls
-                poster={series.posterUrl}
-                src={series.streamUrl}
-                onPlay={() =>
-                  watchMovie(series.id, {
-                    progressSeconds: 0,
-                    completed: false,
-                  })
-                }
+                poster={series.poster_url}
+                src={series.stream_url}
               />
             )}
             <div className="space-y-4 p-6 sm:p-8">
               <div className="flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.3em] text-white/45">
-                <span>{series.genre}</span>
-                <span>{series.releaseYear}</span>
-                <span>{series.durationMinutes || "TV"} min</span>
+                <span>{series.genres?.join(", ")}</span>
+                <span>{series.release_date}</span>
               </div>
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
@@ -105,7 +88,7 @@ export function TVSeriesDetailPage() {
                     {series.title}
                   </h1>
                   <p className="mt-3 max-w-3xl text-sm leading-7 text-white/65 sm:text-base">
-                    {series.description}
+                    {series.overview}
                   </p>
                 </div>
                 <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-right">
@@ -113,48 +96,9 @@ export function TVSeriesDetailPage() {
                     Rating
                   </div>
                   <div className="text-2xl font-bold text-mint-300">
-                    {series.rating}
+                    {series.vote_average}
                   </div>
                 </div>
-              </div>
-              <div className="flex flex-wrap gap-3">
-                <button
-                  onClick={async () => {
-                    await toggleFavorite(series);
-                    setSeries((current) =>
-                      current
-                        ? { ...current, isFavorite: !current.isFavorite }
-                        : current,
-                    );
-                  }}
-                  className={`rounded-2xl px-5 py-3 text-sm font-semibold transition ${series.isFavorite ? "bg-mint-400 text-ink-950" : "bg-white/10 text-white hover:bg-white/15"}`}
-                >
-                  {series.isFavorite ? "Remove favorite" : "Add favorite"}
-                </button>
-                <button
-                  onClick={async () => {
-                    await toggleLike(series);
-                    setSeries((current) =>
-                      current
-                        ? { ...current, isLiked: !current.isLiked }
-                        : current,
-                    );
-                  }}
-                  className={`rounded-2xl px-5 py-3 text-sm font-semibold transition ${series.isLiked ? "bg-ember-500 text-white" : "bg-white/10 text-white hover:bg-white/15"}`}
-                >
-                  {series.isLiked ? "Liked" : "Like series"}
-                </button>
-                <button
-                  onClick={() =>
-                    watchMovie(series.id, {
-                      progressSeconds: 0,
-                      completed: true,
-                    })
-                  }
-                  className="rounded-2xl bg-gradient-to-r from-mint-400 to-ember-500 px-5 py-3 text-sm font-semibold text-ink-950 transition hover:brightness-110"
-                >
-                  Mark as watched
-                </button>
               </div>
             </div>
           </div>
@@ -167,15 +111,16 @@ export function TVSeriesDetailPage() {
             </div>
             <div className="mt-4 space-y-4 text-sm text-white/70">
               <div>
-                <span className="text-white">Director:</span> {series.director}
+                <span className="text-white">Director:</span>{" "}
+                {series.director.length > 0 ? series.director : "N/A"}
               </div>
               <div>
                 <span className="text-white">Cast:</span>{" "}
-                {series.cast?.join(", ")}
+                {series.casts?.map((cast) => cast.name)?.join(", ")}
               </div>
               <div>
                 <span className="text-white">Tags:</span>{" "}
-                {series.tags?.join(", ")}
+                {series.genres?.join(", ")}
               </div>
             </div>
           </div>

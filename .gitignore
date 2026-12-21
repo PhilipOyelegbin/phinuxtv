@@ -6,3 +6,5 @@ backend/dist
 frontend/dist
 backend/.turbo
 frontend/.turbo
+__pycache__
+venv

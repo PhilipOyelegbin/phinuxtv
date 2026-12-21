@@ -6,11 +6,11 @@ import { api } from "../api/client";
 function TVSeriesCard({ series }) {
   return (
     <article className="group overflow-hidden rounded-[28px] border border-white/10 bg-white/5 shadow-2xl shadow-black/20 transition hover:-translate-y-1 hover:border-mint-300/30">
-      <div className="relative aspect-[3/4] overflow-hidden">
+      <div className="relative overflow-hidden">
         <img
-          src={series.posterUrl}
+          src={series.poster_path}
           alt={series.title}
-          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+          className="w-full aspect-square object-cover transition duration-500 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/20 to-transparent" />
         <div className="absolute left-4 top-4 rounded-full bg-black/50 px-3 py-1 text-xs uppercase tracking-[0.25em] text-white/80">
@@ -21,20 +21,17 @@ function TVSeriesCard({ series }) {
         <div>
           <div className="flex items-start justify-between gap-3">
             <h3 className="text-lg font-semibold text-white">{series.title}</h3>
-            <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs text-white/70">
-              {series.releaseYear || "TBA"}
+            <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs text-mint-300">
+              {series.release_date || "TBA"}
             </span>
           </div>
           <p className="mt-2 line-clamp-3 text-sm leading-6 text-white/60">
-            {series.description}
+            {series.overview}
           </p>
         </div>
         <div className="flex flex-wrap gap-2 text-xs text-white/55">
           <span className="rounded-full bg-white/8 px-3 py-1">
-            Rating {Number(series.rating || 0).toFixed(1)}
-          </span>
-          <span className="rounded-full bg-white/8 px-3 py-1">
-            TMDB #{series.tmdbId}
+            Rating {Number(series.vote_average || 0).toFixed(1)}
           </span>
         </div>
         <Link
@@ -78,9 +75,9 @@ export function TVSeriesPage() {
           return;
         }
 
-        setSeries(payload.tvSeries || []);
-        setTotalPages(payload.totalPages || 1);
-        setTotalResults(payload.totalResults || 0);
+        setSeries(payload.data || []);
+        setTotalPages(payload.total_pages || 1);
+        setTotalResults(payload.total_results || 0);
       } catch (fetchError) {
         if (!isActive) {
           return;
@@ -201,7 +198,7 @@ export function TVSeriesPage() {
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {series.map((item) => (
-              <TVSeriesCard key={item.tmdbId} series={item} />
+              <TVSeriesCard key={item.id} series={item} />
             ))}
           </div>
         )}

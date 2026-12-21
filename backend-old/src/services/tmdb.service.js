@@ -213,6 +213,8 @@ async function fetchTvSeriesDetails(tmdbId) {
     tmdbRequest(`/tv/${tmdbId}/credits`),
   ]);
 
+  console.log(series);
+
   return {
     ...series,
     credits,
