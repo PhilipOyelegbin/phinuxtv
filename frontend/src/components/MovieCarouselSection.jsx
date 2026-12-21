@@ -68,7 +68,7 @@ export function MovieCarouselSection({ title, movies = [] }) {
         className="relative z-10 mt-5 flex gap-4 overflow-x-auto scroll-smooth pb-2 pt-1 touch-pan-x snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         aria-label={`${title} movie carousel`}
       >
-        {movies.map((movie) => (
+        {movies?.map((movie) => (
           <div
             key={movie.id}
             className="w-64 shrink-0 snap-start snap-always sm:w-72"

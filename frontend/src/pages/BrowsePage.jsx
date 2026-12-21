@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { MovieCard } from "../components/MovieCard";
 import { MovieCarouselSection } from "../components/MovieCarouselSection";
 import { useMovieStore } from "../store/useMovieStore";
-import { useAuthStore } from "../store/useAuthStore";
 import { api } from "../api/client";
 
 export function BrowsePage() {
@@ -22,25 +21,9 @@ export function BrowsePage() {
   const totalPages = useMovieStore((state) => state.totalPages);
   const totalResults = useMovieStore((state) => state.totalResults);
   const isLoading = useMovieStore((state) => state.isLoading);
-  const loadFavorites = useMovieStore((state) => state.loadFavorites);
-  const loadHistory = useMovieStore((state) => state.loadHistory);
-  const user = useAuthStore((state) => state.user);
 
   useEffect(() => {
-    loadCatalog("");
-    if (user) {
-      loadFavorites();
-      loadHistory();
-    }
-  }, [loadCatalog, loadFavorites, loadHistory, user]);
-
-  useEffect(() => {
-    if (!user) {
-      return;
-    }
-
-    let cancelled = false;
-
+    loadCatalog(search, page);
     const loadCollections = async () => {
       setCollectionsLoading(true);
 
@@ -52,38 +35,30 @@ export function BrowsePage() {
           api.topRatedMovies(1),
         ]);
 
-        if (!cancelled) {
-          setCollections({
-            nowPlaying: nowPlaying.movies,
-            upcoming: upcoming.movies,
-            popular: popular.movies,
-            topRated: topRated.movies,
-          });
-        }
+        setCollections({
+          nowPlaying: nowPlaying.data,
+          upcoming: upcoming.data,
+          popular: popular.data,
+          topRated: topRated.data,
+        });
+        setCollectionsLoading(false);
       } catch (error) {
-        if (!cancelled) {
-          setCollections({
-            nowPlaying: [],
-            upcoming: [],
-            popular: [],
-            topRated: [],
-          });
-        }
-      } finally {
-        if (!cancelled) {
-          setCollectionsLoading(false);
-        }
+        setCollections({
+          nowPlaying: [],
+          upcoming: [],
+          popular: [],
+          topRated: [],
+        });
       }
     };
 
     loadCollections();
+  }, []);
 
-    return () => {
-      cancelled = true;
-    };
-  }, [user]);
-
-  const featured = useMemo(() => movies[0], [movies]);
+  const featured = useMemo(
+    () => (movies?.length > 0 ? movies[0] : null),
+    [movies],
+  );
 
   const visiblePages = useMemo(() => {
     const maxVisible = 5;
@@ -159,20 +134,19 @@ export function BrowsePage() {
           {featured && (
             <article className="overflow-hidden rounded-[30px] border border-white/10 bg-white/5 shadow-glow">
               <img
-                src={featured.posterUrl}
+                src={featured.poster_path}
                 alt={featured.title}
                 className="h-80 w-full object-cover"
               />
               <div className="space-y-4 p-6">
                 <div className="flex items-center justify-between text-xs uppercase tracking-[0.3em] text-white/45">
                   <span>Featured pick</span>
-                  <span>{featured.genre}</span>
                 </div>
                 <h2 className="text-2xl font-semibold text-white">
                   {featured.title}
                 </h2>
                 <p className="text-sm leading-6 text-white/65">
-                  {featured.description}
+                  {featured.overview}
                 </p>
               </div>
             </article>
