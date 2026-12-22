@@ -1,8 +1,5 @@
 fastapi
 redis
 pydantic-settings
-functools
-fastapi.middleware.cors
-typing
 requests
 uvicorn
