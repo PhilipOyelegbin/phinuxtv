@@ -73,12 +73,16 @@ export function TVSeriesDetailPage() {
               <video
                 className="aspect-video w-full bg-black"
                 controls
-                poster={series.poster_url}
+                poster={
+                  series.poster_path != ""
+                    ? series.poster_path
+                    : series.backdrop_path
+                }
                 src={series.stream_url}
               />
             )}
             <div className="space-y-4 p-6 sm:p-8">
-              <div className="flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.3em] text-white/45">
+              <div className="flex flex-wrap justify-between items-center gap-3 text-xs uppercase tracking-[0.3em] text-white/45">
                 <span>{series.genres?.join(", ")}</span>
                 <span>{series.release_date}</span>
               </div>
@@ -97,6 +101,22 @@ export function TVSeriesDetailPage() {
                   </div>
                   <div className="text-2xl font-bold text-mint-300">
                     {series.vote_average}
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-right">
+                  <div className="text-xs uppercase tracking-[0.3em] text-white/45">
+                    Language(s)
+                  </div>
+                  <div className="text-2xl font-bold text-mint-300">
+                    {series.spoken_languages?.join(", ") || "N/A"}
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-right">
+                  <div className="text-xs uppercase tracking-[0.3em] text-white/45">
+                    Seasons
+                  </div>
+                  <div className="text-2xl font-bold text-mint-300">
+                    {series.seasons?.join(", ") || "N/A"}
                   </div>
                 </div>
               </div>

@@ -44,14 +44,18 @@ export function MoviePage() {
               <video
                 className="aspect-video w-full bg-black"
                 controls
-                poster={movie.poster_path}
+                poster={
+                  movie.poster_path != ""
+                    ? movie.poster_path
+                    : movie.backdrop_path
+                }
                 src={movie.stream_url}
               />
             )}
             <div className="space-y-4 p-6 sm:p-8">
-              <div className="flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.3em] text-white/45">
+              <div className="flex flex-wrap justify-between items-center gap-3 text-xs uppercase tracking-[0.3em] text-white/45">
                 <span>{movie.genres?.join(", ")}</span>
-                <span>{movie.release_year}</span>
+                <span>{movie.release_date}</span>
               </div>
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
@@ -68,6 +72,14 @@ export function MoviePage() {
                   </div>
                   <div className="text-2xl font-bold text-mint-300">
                     {movie.vote_average}
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-right">
+                  <div className="text-xs uppercase tracking-[0.3em] text-white/45">
+                    Language(s)
+                  </div>
+                  <div className="text-2xl font-bold text-mint-300">
+                    {movie.spoken_languages?.join(", ") || "N/A"}
                   </div>
                 </div>
               </div>

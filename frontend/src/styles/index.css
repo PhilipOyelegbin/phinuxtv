@@ -4,43 +4,73 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  color-scheme: dark;
+/* Primary Background	Obsidian Black	#0B0D12	Main app background and behind the video player
+Secondary Surface	Deep Charcoal	#151922	Movie cards, navigation bar, and episode lists
+Elevated Surface	Slate Gray	#1F2430	Dropdowns, modals, and hovered cards
+Primary Accent (Buttons)	Vibrant Tangerine	#FF6B00	Main "Watch Now" buttons, active tabs, and progress bars
+Accent Hover	Bright Amber	#FF8533	Hover state for primary buttons
+Primary Text	Pure Snow	#F5F7FA	Show titles, headings, and primary labels
+Secondary Text	Cool Silver	#9CA3AF	Episode descriptions, release years, and metadata
+Borders & Dividers	Muted Graphite	#2A303C	Subtle card outlines and section dividers */
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+  }
+
+  :root {
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    @apply min-h-full;
+  }
+
+  body {
+    @apply bg-[#0b0d12] text-[#9ca3af];
+    font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  }
+
+  h1 {
+    @apply text-4xl font-bold text-white;
+  }
+
+  h2 {
+    @apply text-3xl font-semibold text-white;
+  }
+
+  h3 {
+    @apply text-2xl font-semibold text-white;
+  }
+
+  h4 {
+    @apply text-xl font-medium text-white;
+  }
+
+  h5 {
+    @apply text-lg font-medium text-white;
+  }
+
+  p {
+    @apply text-base font-normal text-[#9ca3af];
+  }
 }
 
-html,
-body,
-#root {
-  min-height: 100%;
-}
+@layer components {
+  .logo {
+    @apply flex h-10 w-10 items-center justify-center rounded-2xl bg-[#ff6b00] text-[#151922] font-bold shadow-glow;
+  }
 
-body {
-  margin: 0;
-  font-family: "Space Grotesk", sans-serif;
-  background:
-    radial-gradient(
-      circle at top left,
-      rgba(87, 223, 186, 0.18),
-      transparent 25%
-    ),
-    radial-gradient(
-      circle at top right,
-      rgba(255, 107, 61, 0.14),
-      transparent 22%
-    ),
-    #050816;
-  color: #f5f7fb;
-}
+  .btn {
+    @apply inline-flex rounded-full border border-[#ff6b00] bg-[#ff6b00] px-4 py-2 text-sm text-[#151922] transition ease-linear duration-300 hover:bg-[#ff8533];
+  }
 
-.glass {
-  background: rgba(11, 18, 32, 0.72);
-  backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.grid-fade {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 32px 32px;
+  .card {
+    @apply overflow-hidden rounded-[28px] border border-[#2A303C] bg-[#151922] shadow-sm shadow-[#FF8533]/80 transition hover:-translate-y-1 hover:border-[#2A303C]/30;
+  }
 }

@@ -101,18 +101,17 @@ export function BrowsePage() {
               Personal cinema
             </div>
             <h1 className="max-w-2xl text-4xl font-bold tracking-tight sm:text-6xl">
-              Search, save, like, and keep watching with PhinuxTV.
+              Search and keep watching with PhinuxTV.
             </h1>
             <p className="max-w-xl text-base leading-7 text-white/65 sm:text-lg">
               Explore the catalog, jump straight into the player, and surface
-              recommendations that respond to your watch history and saved
-              movies.
+              recommendations that respond to your current movie.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
               <input
                 value={search}
                 onChange={onSearch}
-                placeholder="Search by title, genre, tag, or director"
+                placeholder="Search by movie title"
                 className="w-full rounded-2xl border border-white/10 bg-ink-800/90 px-5 py-4 text-white outline-none placeholder:text-white/35 focus:border-mint-400/40"
               />
               {featured && (
@@ -134,7 +133,11 @@ export function BrowsePage() {
           {featured && (
             <article className="overflow-hidden rounded-[30px] border border-white/10 bg-white/5 shadow-glow">
               <img
-                src={featured.poster_path}
+                src={
+                  featured.poster_path != ""
+                    ? featured.poster_path
+                    : featured.backdrop_path
+                }
                 alt={featured.title}
                 className="h-80 w-full object-cover"
               />
@@ -157,7 +160,6 @@ export function BrowsePage() {
       <section className="mt-10 grid gap-4 sm:grid-cols-3">
         {[
           ["Search", "Find titles instantly using server-side search."],
-          ["Favorites", "Keep a private watchlist across sessions."],
           ["Recommendations", "Discover similar films based on taste signals."],
         ].map(([title, text]) => (
           <div key={title} className="glass rounded-[28px] border-white/10 p-5">

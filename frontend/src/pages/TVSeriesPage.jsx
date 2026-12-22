@@ -5,10 +5,12 @@ import { api } from "../api/client";
 
 function TVSeriesCard({ series }) {
   return (
-    <article className="group overflow-hidden rounded-[28px] border border-white/10 bg-white/5 shadow-2xl shadow-black/20 transition hover:-translate-y-1 hover:border-mint-300/30">
+    <article className="group card">
       <div className="relative overflow-hidden">
         <img
-          src={series.poster_path}
+          src={
+            series.poster_path != "" ? series.poster_path : series.backdrop_path
+          }
           alt={series.title}
           className="w-full aspect-square object-cover transition duration-500 group-hover:scale-105"
         />
@@ -19,25 +21,20 @@ function TVSeriesCard({ series }) {
       </div>
       <div className="space-y-4 p-5">
         <div>
-          <div className="flex items-start justify-between gap-3">
-            <h3 className="text-lg font-semibold text-white">{series.title}</h3>
-            <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs text-mint-300">
-              {series.release_date || "TBA"}
-            </span>
-          </div>
+          <h3 className="text-lg font-semibold text-white">{series.title}</h3>
           <p className="mt-2 line-clamp-3 text-sm leading-6 text-white/60">
             {series.overview}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2 text-xs text-white/55">
+        <div className="flex flex-wrap justify-between gap-2 text-xs text-white/55">
           <span className="rounded-full bg-white/8 px-3 py-1">
-            Rating {Number(series.vote_average || 0).toFixed(1)}
+            {Number(series.vote_average || 0).toFixed(1)} rating
+          </span>
+          <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs text-[#ff6b00]">
+            {series.release_date || "TBA"}
           </span>
         </div>
-        <Link
-          to={`/tv-series/${series.id}`}
-          className="inline-flex rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/80 transition hover:bg-white/10"
-        >
+        <Link to={`/tv-series/${series.id}`} className="btn">
           Watch
         </Link>
       </div>
@@ -166,7 +163,7 @@ export function TVSeriesPage() {
           <input
             value={searchInput}
             onChange={onSearch}
-            placeholder="Search TV series by title or keyword"
+            placeholder="Search TV series by title"
             className="w-full rounded-2xl border border-white/10 bg-ink-800/90 px-5 py-4 text-white outline-none placeholder:text-white/35 focus:border-mint-400/40"
           />
         </div>
