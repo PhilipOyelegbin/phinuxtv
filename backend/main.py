@@ -5,7 +5,27 @@ from fastapi.middleware.cors import CORSMiddleware
 from config import Settings
 from modules.movie import get_movie_recommendations, get_popular_movies, get_now_playing_movies, get_upcoming_movies, get_top_rated_movies, get_movie_by_id, get_movie_recommendations, search_movies, get_popular_series, get_series_by_id, search_series, get_series_recommendations
 
-app = FastAPI(title="PhinuxTV API", docs_url="/server-docs", redoc_url="/server-redoc")
+app = FastAPI(
+    title="PhinuxTV API",
+    description="Movie and TV series streaming API for browsing and recommendations.",
+    docs_url="/server-docs",
+    redoc_url="/server-redoc",
+    contact= {
+        "name": "Philip Oyelegbin",
+        "email": "philip@oyelegbin.name.ng",
+        "url": "https://philip.oyelegbin.name.ng",
+    },
+    servers= [
+        {
+            "url": "http://localhost:8000",
+            "description": "Local development server"
+        },
+        {
+            "url": "https://api-phinuxtv.vercel.app",
+            "description": "Production server"
+        }
+    ]
+)
 origins = [
     "http://localhost:5173",
     "https://phinuxtv.netlify.app",

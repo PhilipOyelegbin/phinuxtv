@@ -330,7 +330,7 @@ async def get_series_by_id(id: str, settings: Annotated[Settings, Depends()]):
             "backdrop_path": IMAGE_BASE_URL + data.get("backdrop_path") if data.get("backdrop_path") else None,
             "vote_average": data.get("vote_average"),
             "vote_count": data.get("vote_count"),
-            "stream_url": f"{settings.vidsrc_embed_base_url}/tv/{data.get("id")}?autoplay=true&colour=00ff9d&pausescreen=true&autonextepisode=true" if "id" in data else None,
+            "stream_url": f"{settings.vidsrc_embed_base_url}/tv/{data.get("id")}/1/1?autoplay=true&colour=00ff9d&pausescreen=true&autonextepisode=true" if "id" in data else None,
             "seasons": [season.get("season_number") for season in data.get("seasons", []) if season.get("season_number") > 0],
             "spoken_languages": [lang.get("name") for lang in data.get("spoken_languages", [])],
             "genres": [genre.get("name") for genre in data.get("genres", [])],
@@ -338,7 +338,7 @@ async def get_series_by_id(id: str, settings: Annotated[Settings, Depends()]):
             "casts": credit_resp.get("casts", []),
             "director": [crew.get("name") for crew in credit_resp.get("director", []) if crew.get("job") == "Director"]
         }
-        # settings.redis_connect().set(f"series_details_{id}", str(result), ex=14400)
+        settings.redis_connect().set(f"series_details_{id}", str(result), ex=14400)
         return result
     except HTTPException:
         raise

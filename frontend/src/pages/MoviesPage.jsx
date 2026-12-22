@@ -91,7 +91,7 @@ export function MoviesPage() {
           <input
             value={searchInput}
             onChange={onSearch}
-            placeholder="Search by title, genre, tag, or director"
+            placeholder="Search by movie title"
             className="w-full rounded-2xl border border-white/10 bg-ink-800/90 px-5 py-4 text-white outline-none placeholder:text-white/35 focus:border-mint-400/40"
           />
         </div>

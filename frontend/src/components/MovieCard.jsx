@@ -8,10 +8,12 @@ export function MovieCard({ movie, actions }) {
       : `/movie/${movie.id}`;
 
   return (
-    <article className="group overflow-hidden rounded-[28px] border border-white/10 bg-white/5 shadow-2xl shadow-black/20 transition hover:-translate-y-1 hover:border-mint-300/30">
+    <article className="card group">
       <Link to={detailPath} className="block">
         <img
-          src={movie.poster_path}
+          src={
+            movie.poster_path != "" ? movie.poster_path : movie.backdrop_path
+          }
           alt={movie.title}
           className="w-full aspect-square object-cover transition duration-500 group-hover:scale-105"
         />
@@ -23,12 +25,12 @@ export function MovieCard({ movie, actions }) {
             {movie.overview}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2 text-xs text-white/55">
-          <span className="rounded-full bg-white/8 text-mint-300 px-3 py-1">
-            {movie.release_date}
-          </span>
+        <div className="flex flex-wrap justify-between gap-2 text-xs text-white/55">
           <span className="rounded-full bg-white/8 px-3 py-1">
-            {movie.vote_average} rating
+            {Number(movie.vote_average || 0).toFixed(1)} rating
+          </span>
+          <span className="rounded-full bg-white/8 text-[#ff6b00] px-3 py-1">
+            {movie.release_date}
           </span>
         </div>
         {actions}
